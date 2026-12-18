@@ -7,7 +7,8 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class ArnClient
- * @brief Calls ARN's pool API with the journal's key, through OJS's Guzzle.
+ * @brief Calls ARN's pool API with the journal's key, through OJS's Guzzle
+ * (passed in, so OJS 3.3 and 3.4+ share this class).
  * Errors carry ARN's status and error code, never the key.
  */
 
@@ -29,9 +30,13 @@ class ArnClient {
 	private $baseUrl;
 	private $key;
 
-	public function __construct(string $baseUrl, string $key) {
+	/** @var \GuzzleHttp\Client */
+	private $http;
+
+	public function __construct(string $baseUrl, string $key, $http) {
 		$this->baseUrl = rtrim($baseUrl !== '' ? $baseUrl : self::DEFAULT_URL, '/');
 		$this->key = $key;
+		$this->http = $http;
 	}
 
 	/** GET /ping: the journal the key belongs to. */
@@ -50,7 +55,7 @@ class ArnClient {
 
 	private function get(string $path, array $query = []): array {
 		try {
-			$response = Application::get()->getHttpClient()->request('GET', $this->baseUrl . $path, [
+			$response = $this->http->request('GET', $this->baseUrl . $path, [
 				'headers' => ['Authorization' => 'Bearer ' . $this->key, 'Accept' => 'application/json'],
 				'query' => $query,
 				'timeout' => 20,

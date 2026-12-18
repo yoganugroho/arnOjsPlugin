@@ -14,6 +14,13 @@
  * @brief Wrapper for the Aksara Reviewer Network plugin.
  */
 
+// OJS 3.4 and 3.5 load APP\plugins\generic\arn\ArnPlugin (ArnPlugin.php) on
+// their own, but some of their tools (installPluginVersion.php) still include
+// this file. OJS 3.3 has no PKP\plugins namespace.
+if (class_exists('PKP\\plugins\\GenericPlugin')) {
+	return new \APP\plugins\generic\arn\ArnPlugin();
+}
+
 require_once('ArnPlugin.inc.php');
 
 return new ArnPlugin();

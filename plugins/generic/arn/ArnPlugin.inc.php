@@ -83,7 +83,8 @@ class ArnPlugin extends GenericPlugin {
 		$this->import('classes.ArnClient');
 		return new ArnClient(
 			$apiUrl ?? (string) $this->getSetting($contextId, 'apiUrl'),
-			$apiKey ?? (string) $this->getSetting($contextId, 'apiKey')
+			$apiKey ?? (string) $this->getSetting($contextId, 'apiKey'),
+			Application::get()->getHttpClient()
 		);
 	}
 

@@ -22,7 +22,7 @@ msgid "plugins.generic.arn.settings.baseUrl"
 msgstr "Base URL untuk Aksara Review"
 
 msgid "plugins.generic.arn.settings.baseUrlHelp"
-msgstr "Tempelkan alamat ini sebagai base URL jurnal di Aksara Review, agar Aksara Review dapat memberi tahu OJS saat reviewer siap. Jika situs ini tidak terjangkau, plugin juga memeriksa Aksara Review setiap 15 menit (dengan plugin Acron atau cron)."
+msgstr "Tempelkan alamat ini sebagai base URL jurnal di Aksara Review, agar Aksara Review dapat memberi tahu OJS saat reviewer siap. Jika situs ini tidak terjangkau, plugin juga memeriksa Aksara Review setiap 15 menit melalui tugas terjadwal OJS."
 
 msgid "plugins.generic.arn.settings.connection"
 msgstr "Koneksi"

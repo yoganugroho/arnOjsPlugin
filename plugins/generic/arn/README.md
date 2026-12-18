@@ -1,10 +1,10 @@
-# Aksara Reviewer Network plugin for OJS 3.3
+# Aksara Reviewer Network plugin for OJS 3.3, 3.4 and 3.5
 
 Adds paid, vetted reviewers from [Aksara Reviewer Network](https://reviewer.aksara.science) to your OJS review rounds.
 
 You post and run the jobs on the Aksara Review website. When a job is funded, or a free job is accepted, Aksara Review tells this plugin. The plugin then:
 
-1. finds the reviewer's OJS account by email, or creates one (they set their own password from the review request);
+1. finds the reviewer's OJS account by email, or creates one (on OJS 3.3 they set their own password from the review request; on 3.4 and 3.5 OJS sends its usual reviewer registration email with a password);
 2. gives them the Reviewer role in your journal;
 3. adds them to the submission's current review round, with your journal's default due dates and access to the round's review files;
 4. sends OJS's usual review request email.
@@ -13,11 +13,11 @@ If Aksara Review cancels the job before the reviewer submits, the plugin cancels
 
 The plugin handles no payments. Approving the report, asking for a revision and paying the reviewer all happen on Aksara Review.
 
-**Requires** OJS 3.3.0 (tested on 3.3.0-21). Other OJS versions can still use Aksara Review by hand: after funding, Aksara Review shows the reviewer's name, email and ORCID iD on the job's page, and you add them in OJS yourself.
+**Requires** OJS 3.3, 3.4 or 3.5 (tested on 3.3.0-21, 3.4.0-13 and 3.5.0-7). The same file installs on all three, and the plugin keeps working when you upgrade OJS from one to the next. Older OJS versions can still use Aksara Review by hand: after funding, Aksara Review shows the reviewer's name, email and ORCID iD on the job's page, and you add them in OJS yourself.
 
 ## Install
 
-1. Download `arn-<version>.tar.gz` from the releases page.
+1. Download [`arn.tar.gz`](https://cdn.aksara.science/arn.tar.gz). Don't rename it: OJS reads the plugin's name from the file name. The same steps are on [reviewer.aksara.science/ojs](https://reviewer.aksara.science/ojs), a page you can send to your site admin.
 2. In OJS, go to **Settings → Website → Plugins → Upload a new plugin** and upload the file. OJS creates the plugin's two tables.
 
    Or, from the command line: unpack the folder to `plugins/generic/arn`, then run
@@ -39,11 +39,13 @@ When you post a job on Aksara Review, enter the **OJS submission ID** (the numbe
 
 ### If Aksara Review can't reach your site
 
-Some sites can't receive notifications from Aksara Review: those behind a firewall, or with `disable_path_info = On`. The plugin also checks Aksara Review every 15 minutes, so it still works, just later. This needs scheduled tasks to run:
+Some sites can't receive notifications from Aksara Review: those behind a firewall, or with `disable_path_info = On`. The plugin also checks Aksara Review every 15 minutes, so it still works, just later. This needs OJS's scheduled tasks to run:
 
-- the **Acron** plugin enabled (Settings → Website → Plugins), or
-- a cron job:
-  `*/15 * * * * php /path/to/ojs/tools/runScheduledTasks.php plugins/generic/arn/scheduledTasks.xml`
+- **OJS 3.3 and 3.4:** the **Acron** plugin enabled (Settings → Website → Plugins), or a cron job:
+  - 3.3: `*/15 * * * * php /path/to/ojs/tools/runScheduledTasks.php plugins/generic/arn/scheduledTasks.xml`
+  - 3.4: `*/15 * * * * php /path/to/ojs/tools/runScheduledTasks.php plugins/generic/arn/scheduledTasks34.xml`
+- **OJS 3.5:** nothing to set up. OJS's built-in task runner (`[schedule] task_runner = On` in `config.inc.php`, the default) runs the check while people use the journal's site. If you run OJS's scheduler from cron instead, it runs this check too:
+  `* * * * * php /path/to/ojs/lib/pkp/tools/scheduler.php run`
 
 ## When something goes wrong
 

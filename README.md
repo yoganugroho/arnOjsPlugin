@@ -1,10 +1,10 @@
 # arnOjsPlugin
 
-The Aksara Reviewer Network plugin for OJS 3.3, GPL v3. For installing and setting it up, see [plugins/generic/arn/README.md](plugins/generic/arn/README.md).
+The Aksara Reviewer Network plugin for OJS 3.3, 3.4 and 3.5, GPL v3. For installing and setting it up, see [plugins/generic/arn/README.md](plugins/generic/arn/README.md).
 
 ```
 plugins/generic/arn/   the plugin (what a journal installs)
-tests/                 PHPUnit: signature, event processor
+tests/                 PHPUnit: signature, event processor, locales
 dev/                   dev stack entrypoint, seed script, fake ARN API
 tools/                 version_scan.py, send_event.py
 ```
@@ -12,13 +12,29 @@ tools/                 version_scan.py, send_event.py
 ## How it works
 
 - `ArnHandler` receives `POST {journal}/arn/pool/webhooks/{ARN journal id}`. It checks `ARN-Signature` with `ArnSignature`: HMAC-SHA256 over `{ARN-Timestamp}.{raw body}`, compared with `hash_equals`, within ±300 s. A bad signature gets 401 and changes nothing.
-- `ArnPollTask` (Acron or cron, every 15 minutes) reads `GET /connections/me/events?after=<cursor>` with the journal's key.
+- `ArnPollTask` (every 15 minutes, from Acron or cron on 3.3 and 3.4, from OJS's own task runner on 3.5) reads `GET /connections/me/events?after=<cursor>` with the journal's key.
 - Both paths call `ArnEventProcessor::handle`. It records the event id in `arn_events_seen` first, so a duplicate is handled once. Then:
   - `job.funded` / `job.accepted`: assign the reviewer in the submission named by `data.external_ref`.
   - `job.cancelled`: cancel the plugin's unsubmitted assignment.
   - Anything else: noted only.
   - A failure is recorded with its reason, and the journal managers are told.
-- `ArnReviewerAssigner` is the only class that touches OJS 3.3 DAOs and services. A port to OJS 3.4/3.5 replaces this one class.
+- `ArnReviewerAssigner` is the only class that touches OJS's DAOs and repositories.
+
+## One folder, three OJS versions
+
+OJS 3.4 and 3.5 load the namespaced class `APP\plugins\generic\arn\ArnPlugin` (`ArnPlugin.php`) before they look at `index.php`; OJS 3.3 only knows `index.php`. So one `arn.tar.gz` installs on all three, and a journal that upgrades OJS keeps the plugin, its settings (`arnplugin`) and its tables.
+
+```
+index.php, *.inc.php, classes/*.inc.php   OJS 3.3
+classes/ArnEventProcessor, ArnPorts,      shared by every version: plain PHP,
+  ArnSignature, ArnClient .inc.php          global namespace, no OJS calls
+ArnPlugin.php, ojs34/                     OJS 3.4 and 3.5 (namespace APP\plugins\generic\arn)
+scheduledTasks.xml / scheduledTasks34.xml Acron task list for 3.3 / 3.4; 3.5 uses registerSchedules()
+locale/en_US, id_ID / locale/en, id       3.3 / 3.4+, same messages (tests/ArnLocaleTest.php)
+templates/settings.tpl                    shared; the forms pass in the URLs
+```
+
+Where 3.4 and 3.5 differ (review assignments through a DAO or `Repo::reviewAssignment()`, notifications, one-click access, task scheduling), `ArnPluginBase::isOjs35()` decides. OJS 3.3 never reads `ArnPlugin.php` or `ojs34/`, so those files may use PHP 8 syntax; the shared files may not.
 
 ## Development
 
@@ -56,13 +72,53 @@ To poll now instead of waiting for Acron:
 docker compose exec -u apache ojs php tools/runScheduledTasks.php plugins/generic/arn/scheduledTasks.xml
 ```
 
-To run the tests and lint:
+`runScheduledTasks.php` skips the poll if it ran in the last 15 minutes: clear `last_run` for `ArnPollTask` in `scheduled_tasks` first.
+
+### OJS 3.4 and 3.5
+
+Two more stacks, each with its own database, share Mailpit and the live plugin folder: OJS 3.4 at http://localhost:8092 and OJS 3.5 at http://localhost:8093 (admin / admin). Name the service, or compose also starts the 3.3 stack.
 
 ```bash
-docker run --rm --entrypoint sh -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app pkpofficial/ojs:3_3_0-21 -c 'php /usr/local/bin/composer.phar install -q && vendor/bin/phpunit && find plugins -name "*.php" -exec php -l {} \;'
+docker compose --profile ojs34 up -d ojs34
 ```
 
-`docker compose down -v` removes the stack and its data.
+```bash
+docker compose --profile ojs35 up -d ojs35
+```
+
+```bash
+docker compose --profile ojs34 exec -u apache ojs34 php /dev-tools/seed34.php
+```
+
+```bash
+docker compose --profile ojs35 exec -u www-data ojs35 php /dev-tools/seed34.php
+```
+
+Settings and `send_event.py` work as on 3.3. The base URLs are `http://localhost:8092/index.php/jua/arn` and, on 3.5, which puts the locale in the URL, `http://localhost:8093/index.php/jua/en/arn`. To poll now:
+
+```bash
+docker compose --profile ojs34 exec -u apache ojs34 php tools/runScheduledTasks.php plugins/generic/arn/scheduledTasks34.xml
+```
+
+```bash
+docker compose --profile ojs35 exec -u www-data ojs35 php lib/pkp/tools/scheduler.php run
+```
+
+On 3.5, `run` starts the poll only on a quarter hour (`scheduler.php list` shows the next run).
+
+### Tests
+
+Install PHPUnit once (only the 3.3 image has Composer), then run the tests and lint in each OJS image (PHP 8.1 for 3.3, 8.3 for 3.4 and 3.5):
+
+```bash
+docker run --rm --entrypoint sh -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app pkpofficial/ojs:3_3_0-21 -c 'php /usr/local/bin/composer.phar install -q'
+```
+
+```bash
+for img in 3_3_0-21 3_4_0-13 3_5_0-7; do docker run --rm --entrypoint sh -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app pkpofficial/ojs:$img -c 'vendor/bin/phpunit && find plugins -name "*.php" -exec php -l {} \; | grep -v "^No syntax errors"'; done
+```
+
+`docker compose --profile ojs34 --profile ojs35 down -v` removes the stacks and their data.
 
 ## Version scan
 
@@ -70,12 +126,18 @@ docker run --rm --entrypoint sh -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/a
 python3 tools/version_scan.py --sample 600
 ```
 
-This samples Indonesian journals from OpenAlex and reads each homepage's `generator` meta tag. The result from 2026-12-17 is in ARN's `docs/ideas/ojs-connector.md`: OJS 3.3 is 54% of OJS sites, and 3.4 and 3.5 are 14% each.
+This samples Indonesian journals from OpenAlex and reads each homepage's `generator` meta tag. The result from 2026-12-17: OJS 3.3 is 54% of OJS sites, and 3.4 and 3.5 are 14% each.
 
 ## Release
 
-```bash
-tar -czf dist/arn-1.0.0.tar.gz -C plugins/generic arn
-```
+1. Bump `release` and `date` in `plugins/generic/arn/version.xml`.
+2. Build the file. Keep the name `arn.tar.gz`: OJS 3.3 takes the plugin's name from it, and the download URL stays the same.
 
-Upload the tarball through OJS's "Upload a new plugin".
+   ```bash
+   tar -czf dist/arn.tar.gz -C plugins/generic arn
+   ```
+
+3. Try it through OJS's "Upload a new plugin" on each dev stack: 3.3 at :8090, 3.4 at :8092 and 3.5 at :8093.
+4. Upload it over `https://cdn.aksara.science/arn.tar.gz`, then purge that URL from the CDN cache, which keeps it for 4 hours.
+
+The Reviewer Network links to that URL through `NEXT_PUBLIC_OJS_PLUGIN_URL`, so a release needs no change there.

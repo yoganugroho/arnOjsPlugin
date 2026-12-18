@@ -54,8 +54,12 @@ class ArnSettingsForm extends Form {
 	public function fetch($request, $template = null, $display = false) {
 		$context = $request->getContext();
 		$templateMgr = TemplateManager::getManager($request);
+		$router = $request->getRouter();
+		$manage = ['plugin' => $this->plugin->getName(), 'category' => 'generic'];
 		$templateMgr->assign([
 			'pluginName' => $this->plugin->getName(),
+			'arnSaveUrl' => $router->url($request, null, null, 'manage', null, $manage + ['verb' => 'settings', 'save' => true]),
+			'arnPingUrl' => $router->url($request, null, null, 'manage', null, $manage + ['verb' => 'ping']),
 			'hasApiKey' => (bool) $this->plugin->getSetting($this->contextId, 'apiKey'),
 			'hasWebhookSecret' => (bool) $this->plugin->getSetting($this->contextId, 'webhookSecret'),
 			// What the journal pastes into ARN; ARN adds /pool/webhooks/{journal id}

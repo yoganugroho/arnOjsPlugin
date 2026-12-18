@@ -4,9 +4,9 @@
  * Copyright (c) 2026 Aksara Science
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
- * The journal's ARN connection.
+ * The journal's ARN connection. Shared by OJS 3.3 and 3.4+: the form passes
+ * in $arnSaveUrl and $arnPingUrl, because 3.4 dropped the global ROUTE_* constants.
  *}
-{capture assign=arnPingUrl}{url router=$smarty.const.ROUTE_COMPONENT op="manage" category="generic" plugin=$pluginName verb="ping" escape=false}{/capture}
 {capture assign=arnPingFailed}{translate key="plugins.generic.arn.settings.testFailed" error="-"}{/capture}
 <script>
 	$(function() {ldelim}
@@ -29,7 +29,7 @@
 	{rdelim});
 </script>
 
-<form class="pkp_form" id="arnSettingsForm" method="post" action="{url router=$smarty.const.ROUTE_COMPONENT op="manage" category="generic" plugin=$pluginName verb="settings" save=true}">
+<form class="pkp_form" id="arnSettingsForm" method="post" action="{$arnSaveUrl|escape}">
 	{csrf}
 	{include file="controllers/notification/inPlaceNotification.tpl" notificationId="arnSettingsFormNotification"}
 

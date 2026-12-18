@@ -1,6 +1,9 @@
 # Dev stack for the ARN plugin: OJS 3.3, MariaDB and Mailpit.
 #   OJS      http://localhost:8090   (admin / admin)
 #   Mailpit  http://localhost:8091   (every email OJS sends)
+# OJS 3.4 and 3.5, each with its own MariaDB, are opt-in profiles:
+#   docker compose --profile ojs34 up -d ojs34   http://localhost:8092
+#   docker compose --profile ojs35 up -d ojs35   http://localhost:8093
 # The plugin folder is mounted live into OJS. See README.md, "Development".
 name: arn-ojs
 
@@ -47,7 +50,98 @@ services:
     ports:
       - "8091:8025"
 
+  ojs34:
+    profiles: [ojs34]
+    image: pkpofficial/ojs:3_4_0-13
+    depends_on:
+      db34:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    entrypoint: ["/bin/sh", "/dev-tools/entrypoint.sh"]
+    environment:
+      OJS_DB_HOST: db34
+      OJS_DB_USER: ojs
+      OJS_DB_PASSWORD: ojs
+      OJS_DB_NAME: ojs
+      OJS_BASE_URL: http://localhost:8092
+      OJS_LOCALE: en
+      OJS_LOCALE_EXTRA: id
+    ports:
+      - "8092:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./plugins/generic/arn:/var/www/html/plugins/generic/arn
+      - ./dev:/dev-tools:ro
+      - ojs34-files:/var/www/files
+      - ojs34-public:/var/www/html/public
+
+  db34:
+    profiles: [ojs34]
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: ojs
+      MARIADB_USER: ojs
+      MARIADB_PASSWORD: ojs
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+    volumes:
+      - ojs34-db:/var/lib/mysql
+
+  ojs35:
+    profiles: [ojs35]
+    image: pkpofficial/ojs:3_5_0-7
+    user: root  # the image runs as www-data; the entrypoint chowns, then Apache drops to www-data
+    depends_on:
+      db35:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    entrypoint: ["/bin/sh", "/dev-tools/entrypoint.sh"]
+    environment:
+      OJS_DB_HOST: db35
+      OJS_DB_USER: ojs
+      OJS_DB_PASSWORD: ojs
+      OJS_DB_NAME: ojs
+      OJS_BASE_URL: http://localhost:8093
+      OJS_LOCALE: en
+      OJS_LOCALE_EXTRA: id
+    ports:
+      - "8093:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./plugins/generic/arn:/var/www/html/plugins/generic/arn
+      - ./dev:/dev-tools:ro
+      - ojs35-files:/var/www/files
+      - ojs35-public:/var/www/html/public
+
+  db35:
+    profiles: [ojs35]
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: ojs
+      MARIADB_USER: ojs
+      MARIADB_PASSWORD: ojs
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+    volumes:
+      - ojs35-db:/var/lib/mysql
+
 volumes:
   ojs-db:
   ojs-files:
   ojs-public:
+  ojs34-db:
+  ojs34-files:
+  ojs34-public:
+  ojs35-db:
+  ojs35-files:
+  ojs35-public:

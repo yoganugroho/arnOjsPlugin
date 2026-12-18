@@ -1,6 +1,6 @@
 {
     "name": "aksara/arn-ojs-plugin",
-    "description": "Aksara Reviewer Network plugin for OJS 3.3",
+    "description": "Aksara Reviewer Network plugin for OJS 3.3, 3.4 and 3.5",
     "license": "GPL-3.0-or-later",
     "require-dev": {
         "phpunit/phpunit": "^9.6"

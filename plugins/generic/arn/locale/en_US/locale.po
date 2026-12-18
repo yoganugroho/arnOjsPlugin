@@ -22,7 +22,7 @@ msgid "plugins.generic.arn.settings.baseUrl"
 msgstr "Base URL to give Aksara Review"
 
 msgid "plugins.generic.arn.settings.baseUrlHelp"
-msgstr "Paste this address as the journal's base URL on Aksara Review, so it can tell OJS when a reviewer is ready. If it can't reach this site, the plugin also checks Aksara Review every 15 minutes (with the Acron plugin or cron)."
+msgstr "Paste this address as the journal's base URL on Aksara Review, so it can tell OJS when a reviewer is ready. If it can't reach this site, the plugin also checks Aksara Review every 15 minutes through OJS's scheduled tasks."
 
 msgid "plugins.generic.arn.settings.connection"
 msgstr "Connection"
