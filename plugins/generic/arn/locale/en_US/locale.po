@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_US\n"
+
+msgid "plugins.generic.arn.displayName"
+msgstr "Aksara Reviewer Network"
+
+msgid "plugins.generic.arn.description"
+msgstr "Adds paid, vetted reviewers from Aksara Reviewer Network to your review rounds. You post and run the jobs on Aksara Review; when a job is funded, or a free job is accepted, this plugin adds the reviewer to the submission's current review round and OJS sends its usual review request. No payment is handled in OJS."
+
+msgid "plugins.generic.arn.settings.intro"
+msgstr "Connect this journal to its account on Aksara Reviewer Network. The key and the webhook secret are on Aksara Review, in your publisher account under the journal's connection."
+
+msgid "plugins.generic.arn.settings.baseUrl"
+msgstr "Base URL to give Aksara Review"
+
+msgid "plugins.generic.arn.settings.baseUrlHelp"
+msgstr "Paste this address as the journal's base URL on Aksara Review, so it can tell OJS when a reviewer is ready. If it can't reach this site, the plugin also checks Aksara Review every 15 minutes (with the Acron plugin or cron)."
+
+msgid "plugins.generic.arn.settings.connection"
+msgstr "Connection"
+
+msgid "plugins.generic.arn.settings.apiUrl"
+msgstr "Aksara Review API URL"
+
+msgid "plugins.generic.arn.settings.apiKey"
+msgstr "API key (arnk_…)"
+
+msgid "plugins.generic.arn.settings.webhookSecret"
+msgstr "Webhook secret (whsec_…)"
+
+msgid "plugins.generic.arn.settings.keySaved"
+msgstr "A key is saved. Leave the field blank to keep it."
+
+msgid "plugins.generic.arn.settings.secretSaved"
+msgstr "A secret is saved. Leave the field blank to keep it."
+
+msgid "plugins.generic.arn.settings.test"
+msgstr "Test connection"
+
+msgid "plugins.generic.arn.settings.testOk"
+msgstr "Connected to Aksara Review as {$journal}."
+
+msgid "plugins.generic.arn.settings.testFailed"
+msgstr "Aksara Review refused the connection ({$error}). Check the URL and the key."
+
+msgid "plugins.generic.arn.settings.apiUrlInvalid"
+msgstr "Enter the Aksara Review API URL, starting with https://."
+
+msgid "plugins.generic.arn.settings.apiKeyInvalid"
+msgstr "An Aksara Review key starts with arnk_."
+
+msgid "plugins.generic.arn.settings.secretInvalid"
+msgstr "An Aksara Review webhook secret starts with whsec_."
+
+msgid "plugins.generic.arn.failed.subject"
+msgstr "Aksara Review: a reviewer could not be added in OJS"
+
+msgid "plugins.generic.arn.failed"
+msgstr "Aksara Review sent {$type} for reviewer {$name}, but OJS could not add them to submission {$submissionId}: {$reason} Add the reviewer by hand: Aksara Review shows their name, email and ORCID iD on the job's page."
+
+msgid "plugins.generic.arn.reason.no-external-ref"
+msgstr "the job on Aksara Review has no OJS submission id."
+
+msgid "plugins.generic.arn.reason.bad-external-ref"
+msgstr "the OJS submission id on Aksara Review is not a number."
+
+msgid "plugins.generic.arn.reason.no-submission"
+msgstr "this journal has no such submission."
+
+msgid "plugins.generic.arn.reason.submission-closed"
+msgstr "the submission was declined or published."
+
+msgid "plugins.generic.arn.reason.not-in-review"
+msgstr "the submission is not in the review stage."
+
+msgid "plugins.generic.arn.reason.no-review-round"
+msgstr "the submission has no review round."
+
+msgid "plugins.generic.arn.reason.no-email"
+msgstr "Aksara Review sent no email address for the reviewer."
+
+msgid "plugins.generic.arn.reason.user-disabled"
+msgstr "the reviewer's OJS account is disabled."
+
+msgid "plugins.generic.arn.reason.no-reviewer-group"
+msgstr "the journal has no Reviewer role."
+
+msgid "plugins.generic.arn.reason.assignment-refused"
+msgstr "another plugin refused the assignment."
+
+msgid "plugins.generic.arn.reason.no-journal"
+msgstr "the journal was not found."
+
+msgid "plugins.generic.arn.reason.error"
+msgstr "an unexpected error (see the server's error log)."
+

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  * plugins/generic/arn/scheduledTasks.xml
+  *
+  * Copyright (c) 2026 Aksara Science
+  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+  *
+  * Poll ARN's event queue every 15 minutes, for sites ARN's webhooks can't reach.
+  -->
+
+<!DOCTYPE scheduled_tasks SYSTEM "../../../lib/pkp/dtd/scheduledTasks.dtd">
+
+<scheduled_tasks>
+	<task class="plugins.generic.arn.classes.ArnPollTask">
+		<descr>Read reviewer events from Aksara Review (job funded, accepted, cancelled).</descr>
+		<frequency minute="*/15"/>
+	</task>
+</scheduled_tasks>
